@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Add Lead{% endblock %}
+{% block content %}
+
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Add New Lead</h1>
+
+    <form method="POST" class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm space-y-5">
+        <!-- Required -->
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Name *</label>
+                <input type="text" name="name" required placeholder="e.g. Sarah Chen"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Company *</label>
+                <input type="text" name="company" required placeholder="e.g. MedFlow AI"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Role</label>
+                <input type="text" name="role" placeholder="e.g. CEO & Co-founder"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Email</label>
+                <input type="email" name="email" placeholder="sarah@medflow.ai"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">LinkedIn URL</label>
+                <input type="url" name="linkedin" placeholder="https://linkedin.com/in/..."
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Website</label>
+                <input type="url" name="website" placeholder="https://medflow.ai"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Location</label>
+                <select name="location" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    {% for l in locations %}
+                    <option value="{{ l }}">{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Funding Stage</label>
+                <select name="funding_stage" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    {% for f in funding_stages %}
+                    <option value="{{ f }}">{{ f }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Domain</label>
+                <select name="domain" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    {% for d in domains %}
+                    <option value="{{ d }}" {% if d == 'Healthcare' %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Source</label>
+                <select name="source" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    {% for s in sources %}
+                    <option value="{{ s }}">{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Priority</label>
+                <select name="priority" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    {% for p in priorities %}
+                    <option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700 block mb-1">Estimated Value</label>
+                <input type="text" name="estimated_value" placeholder="e.g. $5,000"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+        </div>
+
+        <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1">Next Follow-up Date</label>
+            <input type="date" name="next_followup"
+                class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+        </div>
+
+        <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1">Pitch Angle</label>
+            <input type="text" name="pitch_angle" placeholder="e.g. They need AI content for their fertility blog — perfect Fertilia playbook match"
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+            <p class="text-xs text-gray-400 mt-1">How will you pitch Kalvium Labs to this person?</p>
+        </div>
+
+        <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1">Notes</label>
+            <textarea name="notes" rows="3" placeholder="Anything relevant — their recent LinkedIn post, product gaps, funding news..."
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30"></textarea>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="bg-lab text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-green-600 transition">
+                Add Lead
+            </button>
+            <a href="/leads" class="px-6 py-2.5 rounded-lg text-sm text-gray-500 hover:bg-gray-100 transition">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

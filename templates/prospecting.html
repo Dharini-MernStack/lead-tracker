@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Daily Prospecting Guide{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold text-gray-900 mb-2">🎯 Daily Prospecting Guide</h1>
+<p class="text-gray-500 text-sm mb-8">Click the links below to find healthcare + AI startup leads. Add the best ones to your tracker.</p>
+
+<!-- Morning Routine -->
+<div class="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl p-6 border border-amber-200 mb-8">
+    <h2 class="font-bold text-amber-900 mb-2">☀️ Morning Routine (30 min)</h2>
+    <ol class="text-sm text-amber-800 space-y-1 list-decimal list-inside">
+        <li>Open the search links below → spend 5 min on each source</li>
+        <li>Find 10 leads that match your ICP (healthcare, funded, US/Gulf/UK/Canada)</li>
+        <li>Add each one to the <a href="/leads/add" class="text-lab font-semibold underline">Lead Tracker</a> with a pitch angle</li>
+        <li>Send first messages to 5 of them (LinkedIn DM or email)</li>
+        <li>Follow up on any leads from yesterday/earlier this week</li>
+    </ol>
+</div>
+
+<!-- Search Links Grid -->
+<div class="grid md:grid-cols-2 gap-6 mb-8">
+
+    <!-- LinkedIn -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl">💼</span>
+            <h3 class="font-bold text-gray-900">LinkedIn Searches</h3>
+        </div>
+        <div class="space-y-2">
+            <a href="https://www.linkedin.com/search/results/people/?keywords=healthcare%20startup%20founder&origin=GLOBAL_SEARCH_HEADER" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ "Healthcare startup founder"</a>
+            <a href="https://www.linkedin.com/search/results/people/?keywords=digital%20health%20CEO&origin=GLOBAL_SEARCH_HEADER" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ "Digital health CEO"</a>
+            <a href="https://www.linkedin.com/search/results/people/?keywords=telehealth%20founder&origin=GLOBAL_SEARCH_HEADER" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ "Telehealth founder"</a>
+            <a href="https://www.linkedin.com/search/results/people/?keywords=healthtech%20AI%20founder&origin=GLOBAL_SEARCH_HEADER" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ "HealthTech AI founder"</a>
+            <a href="https://www.linkedin.com/search/results/people/?keywords=fertility%20clinic%20founder&origin=GLOBAL_SEARCH_HEADER" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ "Fertility clinic founder"</a>
+            <a href="https://www.linkedin.com/search/results/people/?keywords=mental%20health%20startup%20CEO&origin=GLOBAL_SEARCH_HEADER" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ "Mental health startup CEO"</a>
+            <a href="https://www.linkedin.com/search/results/people/?keywords=health%20tech%20startup%20UAE%20Saudi&origin=GLOBAL_SEARCH_HEADER" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ "Health tech startup UAE/Saudi"</a>
+        </div>
+        <p class="text-xs text-gray-400 mt-3">💡 Tip: Look at their recent posts. Comment on something first, THEN DM. Much higher reply rate.</p>
+    </div>
+
+    <!-- Crunchbase / Funding -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl">💰</span>
+            <h3 class="font-bold text-gray-900">Recently Funded (Crunchbase)</h3>
+        </div>
+        <div class="space-y-2">
+            <a href="https://www.crunchbase.com/search/funding_rounds/field/organizations/last_funding_type/seed?industries=health%20care" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Healthcare seed rounds</a>
+            <a href="https://www.crunchbase.com/search/funding_rounds/field/organizations/last_funding_type/series_a?industries=health%20care" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Healthcare Series A rounds</a>
+            <a href="https://www.google.com/search?q=healthcare+startup+raised+seed+round+2026&tbs=qdr:m" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Google: "healthcare startup raised seed 2026"</a>
+            <a href="https://www.google.com/search?q=digital+health+startup+funding+2026&tbs=qdr:w" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Google: "digital health funding 2026" (last week)</a>
+        </div>
+        <p class="text-xs text-gray-400 mt-3">💡 Just raised = has budget. DM the founder with: "Congrats on the raise. Here's what we did for a similar company."</p>
+    </div>
+
+    <!-- Product Hunt -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl">🚀</span>
+            <h3 class="font-bold text-gray-900">Product Hunt</h3>
+        </div>
+        <div class="space-y-2">
+            <a href="https://www.producthunt.com/topics/health-and-fitness" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Health & Fitness launches</a>
+            <a href="https://www.producthunt.com/search?q=healthcare+AI" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Search: "Healthcare AI"</a>
+            <a href="https://www.producthunt.com/search?q=telehealth" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Search: "Telehealth"</a>
+        </div>
+        <p class="text-xs text-gray-400 mt-3">💡 They just launched, which means they need to grow FAST. Perfect for content engine pitch.</p>
+    </div>
+
+    <!-- YC Directory -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl">🟠</span>
+            <h3 class="font-bold text-gray-900">Y Combinator</h3>
+        </div>
+        <div class="space-y-2">
+            <a href="https://www.ycombinator.com/companies?industry=Healthcare" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ YC Healthcare companies</a>
+            <a href="https://www.ycombinator.com/companies?industry=Digital+Health" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ YC Digital Health companies</a>
+            <a href="https://www.ycombinator.com/companies?industry=Telehealth" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ YC Telehealth companies</a>
+        </div>
+        <p class="text-xs text-gray-400 mt-3">💡 YC companies move fast and outsource. Perfect ICP. Find founder on LinkedIn after finding company here.</p>
+    </div>
+
+    <!-- AngelList -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl">😇</span>
+            <h3 class="font-bold text-gray-900">Wellfound (AngelList)</h3>
+        </div>
+        <div class="space-y-2">
+            <a href="https://wellfound.com/companies?markets[]=Health+Care" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Healthcare startups</a>
+            <a href="https://wellfound.com/companies?markets[]=Digital+Health" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Digital Health startups</a>
+        </div>
+        <p class="text-xs text-gray-400 mt-3">💡 If they're hiring engineers on Wellfound, they have budget. Outsourcing to you is faster and cheaper.</p>
+    </div>
+
+    <!-- Reddit + Communities -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl">🌐</span>
+            <h3 class="font-bold text-gray-900">Communities & Reddit</h3>
+        </div>
+        <div class="space-y-2">
+            <a href="https://www.reddit.com/r/healthIT/" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ r/healthIT</a>
+            <a href="https://www.reddit.com/r/startups/search/?q=healthcare+AI" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ r/startups: "healthcare AI"</a>
+            <a href="https://www.indiehackers.com/search?q=healthcare" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ IndieHackers: Healthcare</a>
+            <a href="https://twitter.com/search?q=healthcare%20startup%20AI&f=live" target="_blank"
+                class="block text-sm text-blue-600 hover:text-blue-800 hover:underline">→ Twitter/X: "healthcare startup AI" (live)</a>
+        </div>
+        <p class="text-xs text-gray-400 mt-3">💡 Don't sell in communities. Answer questions helpfully. DM privately later.</p>
+    </div>
+</div>
+
+<!-- Outreach Templates -->
+<h2 class="text-xl font-bold text-gray-900 mb-4">📝 Outreach Templates</h2>
+
+<div class="space-y-4 mb-8">
+    <!-- Template 1: Cold DM -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm text-gray-900">Cold LinkedIn DM — First Touch</h3>
+            <button onclick="copyTemplate(this)" class="text-xs text-lab hover:text-green-700 font-medium">📋 Copy</button>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed template-text">Hey [Name], saw you're building [their product]. We helped a fertility clinic go from 0 to 50K weekly Google impressions in 10 weeks using an AI content engine. 109 patient consultations from content alone.
+
+Would a similar system work for [their domain]? Happy to share the playbook — no strings.</div>
+    </div>
+
+    <!-- Template 2: Follow-up -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm text-gray-900">Follow-up (Day 3) — Share value</h3>
+            <button onclick="copyTemplate(this)" class="text-xs text-lab hover:text-green-700 font-medium">📋 Copy</button>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed template-text">Hey [Name], following up — I wrote a breakdown of exactly how the AI content engine works for healthcare companies. Thought it might be useful for [their product]:
+
+[link to relevant blog post]
+
+No pitch, just the system. Let me know if you have questions.</div>
+    </div>
+
+    <!-- Template 3: Direct offer -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm text-gray-900">Final Touch (Day 7) — Low-risk offer</h3>
+            <button onclick="copyTemplate(this)" class="text-xs text-lab hover:text-green-700 font-medium">📋 Copy</button>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed template-text">Hey [Name], last message from me — if you ever want to test an AI content engine for [their company], we do a $500/mo pilot for the first 3 months. No lock-in. Just results or you walk.
+
+Either way, happy to have connected. Good luck with the build! 🙌</div>
+    </div>
+
+    <!-- Template 4: Recently funded -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm text-gray-900">Recently Funded — Congrats angle</h3>
+            <button onclick="copyTemplate(this)" class="text-xs text-lab hover:text-green-700 font-medium">📋 Copy</button>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed template-text">Congrats on the raise, [Name]! 🎉
+
+I work with healthcare startups on AI-powered growth. We recently helped a fertility clinic get 109 patient consultations in 5 weeks through an AI content system — from zero organic presence.
+
+Now that you have fuel in the tank, would something like this help [their company] scale patient acquisition? Happy to share the exact playbook we used.</div>
+    </div>
+
+    <!-- Template 5: RAG chatbot pitch -->
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm text-gray-900">RAG Chatbot Pitch — For clinics/telehealth</h3>
+            <button onclick="copyTemplate(this)" class="text-xs text-lab hover:text-green-700 font-medium">📋 Copy</button>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed template-text">Hey [Name], quick question — how much time does your team spend answering the same patient questions over and over?
+
+We build AI chatbots that answer patient FAQs from your own knowledge base. Not generic ChatGPT — trained on YOUR clinic's actual protocols, services, and policies. Patients get instant answers. Your team handles the real cases.
+
+We can prototype it in 72 hours so you see it working before spending a dime. Worth a 15-min chat?</div>
+    </div>
+</div>
+
+<!-- ICP Checklist -->
+<div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200 mb-8">
+    <h2 class="font-bold text-green-900 mb-3">✅ ICP Checklist — Before You Add a Lead</h2>
+    <div class="grid md:grid-cols-2 gap-3 text-sm text-green-800">
+        <label class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1 rounded"> Healthcare / digital health / telehealth / wellness
+        </label>
+        <label class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1 rounded"> Funded (seed to Series B) OR revenue-generating
+        </label>
+        <label class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1 rounded"> US, UAE, Saudi Arabia, UK, or Canada
+        </label>
+        <label class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1 rounded"> Founder/CEO/CTO is reachable on LinkedIn
+        </label>
+        <label class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1 rounded"> They have a content gap OR need AI features
+        </label>
+        <label class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1 rounded"> Budget likely $3K-$30K range
+        </label>
+    </div>
+    <p class="text-xs text-green-600 mt-3">If 4+ boxes checked → add to tracker as High or Hot priority.</p>
+</div>
+
+<script>
+function copyTemplate(btn) {
+    const text = btn.parentElement.nextElementSibling.textContent.trim();
+    navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = orig, 2000);
+    });
+}
+</script>
+
+{% endblock %}

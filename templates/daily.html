@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Daily Tracker{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold text-gray-900 mb-2">Daily Tracker</h1>
+<p class="text-gray-500 text-sm mb-6">Track your outreach discipline. Target: 10 new leads + 5 follow-ups per day.</p>
+
+<!-- Quick Update for Today -->
+<div class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm mb-8">
+    <h2 class="font-bold text-gray-900 mb-4">📊 Update Today's Numbers</h2>
+    {% set d = days[0] if days else None %}
+    <form method="POST" action="/daily/update" class="space-y-4">
+        <input type="hidden" name="date" value="{{ today }}">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div>
+                <label class="text-xs text-gray-500 block mb-1">New Leads Added</label>
+                <input type="number" name="new_leads_actual" value="{{ d.new_leads_actual if d else 0 }}" min="0"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-lab/30">
+                <div class="text-xs text-gray-400 text-center mt-1">Target: 10</div>
+            </div>
+            <div>
+                <label class="text-xs text-gray-500 block mb-1">Follow-ups Done</label>
+                <input type="number" name="followups_actual" value="{{ d.followups_actual if d else 0 }}" min="0"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-lab/30">
+                <div class="text-xs text-gray-400 text-center mt-1">Target: 5</div>
+            </div>
+            <div>
+                <label class="text-xs text-gray-500 block mb-1">Messages Sent</label>
+                <input type="number" name="messages_sent" value="{{ d.messages_sent if d else 0 }}" min="0"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+            <div>
+                <label class="text-xs text-gray-500 block mb-1">Responses Got</label>
+                <input type="number" name="responses_received" value="{{ d.responses_received if d else 0 }}" min="0"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+            <div>
+                <label class="text-xs text-gray-500 block mb-1">Calls Booked</label>
+                <input type="number" name="calls_booked" value="{{ d.calls_booked if d else 0 }}" min="0"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-lab/30">
+            </div>
+        </div>
+        <div>
+            <label class="text-xs text-gray-500 block mb-1">Notes for today</label>
+            <textarea name="notes" rows="2" placeholder="What worked? What didn't? Any learnings?"
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">{{ d.notes if d else '' }}</textarea>
+        </div>
+        <button type="submit" class="bg-lab text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition">
+            Save Today
+        </button>
+    </form>
+</div>
+
+<!-- History -->
+<h2 class="font-bold text-gray-900 mb-3">📅 Last 30 Days</h2>
+<div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                    <th class="px-4 py-3 text-left">Date</th>
+                    <th class="px-4 py-3 text-center">Leads</th>
+                    <th class="px-4 py-3 text-center">Follow-ups</th>
+                    <th class="px-4 py-3 text-center">Messages</th>
+                    <th class="px-4 py-3 text-center">Responses</th>
+                    <th class="px-4 py-3 text-center">Calls</th>
+                    <th class="px-4 py-3 text-left">Notes</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for day in days %}
+                <tr class="{% if day.date == today %}bg-green-50{% endif %}">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                        {{ day.date }}
+                        {% if day.date == today %}<span class="text-xs text-lab ml-1">TODAY</span>{% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center {% if day.new_leads_actual >= 10 %}text-lab font-bold{% else %}text-gray-600{% endif %}">
+                        {{ day.new_leads_actual }}/10
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center {% if day.followups_actual >= 5 %}text-lab font-bold{% else %}text-gray-600{% endif %}">
+                        {{ day.followups_actual }}/5
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center text-gray-600">{{ day.messages_sent }}</td>
+                    <td class="px-4 py-3 text-sm text-center {% if day.responses_received > 0 %}text-blue-600 font-bold{% else %}text-gray-600{% endif %}">
+                        {{ day.responses_received }}
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center {% if day.calls_booked > 0 %}text-lab font-bold{% else %}text-gray-600{% endif %}">
+                        {{ day.calls_booked }}
+                    </td>
+                    <td class="px-4 py-3 text-xs text-gray-500 max-w-xs truncate">{{ day.notes or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

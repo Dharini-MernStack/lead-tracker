@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.name }} @ {{ lead.company }}{% endblock %}
+{% block content %}
+
+<div class="max-w-3xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-start justify-between mb-6">
+        <div>
+            <a href="/leads" class="text-sm text-gray-500 hover:text-gray-700 mb-2 inline-block">← Back to leads</a>
+            <h1 class="text-2xl font-bold text-gray-900">{{ lead.name }}</h1>
+            <p class="text-gray-500">{{ lead.company }}{% if lead.role %} · {{ lead.role }}{% endif %}</p>
+        </div>
+        <div class="flex gap-2">
+            {% if lead.linkedin %}
+            <a href="{{ lead.linkedin }}" target="_blank" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-blue-700 transition">LinkedIn ↗</a>
+            {% endif %}
+            {% if lead.website %}
+            <a href="{{ lead.website }}" target="_blank" class="bg-gray-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-gray-700 transition">Website ↗</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+        <!-- Left: Edit Form -->
+        <div class="md:col-span-2">
+            <form method="POST" action="/leads/{{ lead.id }}/update" class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Name</label>
+                        <input type="text" name="name" value="{{ lead.name }}" required
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Company</label>
+                        <input type="text" name="company" value="{{ lead.company }}" required
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Role</label>
+                        <input type="text" name="role" value="{{ lead.role }}"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Email</label>
+                        <input type="email" name="email" value="{{ lead.email }}"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">LinkedIn</label>
+                        <input type="url" name="linkedin" value="{{ lead.linkedin }}"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Website</label>
+                        <input type="url" name="website" value="{{ lead.website }}"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Status</label>
+                        <select name="status" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-lab/30">
+                            {% for s in statuses %}
+                            <option value="{{ s }}" {% if s == lead.status %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Priority</label>
+                        <select name="priority" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                            {% for p in priorities %}
+                            <option value="{{ p }}" {% if p == lead.priority %}selected{% endif %}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Est. Value</label>
+                        <input type="text" name="estimated_value" value="{{ lead.estimated_value }}"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Location</label>
+                        <select name="location" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                            {% for l in locations %}
+                            <option value="{{ l }}" {% if l == lead.location %}selected{% endif %}>{{ l }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Funding</label>
+                        <select name="funding_stage" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                            {% for f in funding_stages %}
+                            <option value="{{ f }}" {% if f == lead.funding_stage %}selected{% endif %}>{{ f }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block mb-1">Domain</label>
+                        <select name="domain" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                            {% for d in domains %}
+                            <option value="{{ d }}" {% if d == lead.domain %}selected{% endif %}>{{ d }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-medium text-gray-500 block mb-1">Source</label>
+                    <select name="source" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                        {% for s in sources %}
+                        <option value="{{ s }}" {% if s == lead.source %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-medium text-gray-500 block mb-1">Next Follow-up</label>
+                    <input type="date" name="next_followup" value="{{ lead.next_followup or '' }}"
+                        class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                </div>
+
+                <div>
+                    <label class="text-xs font-medium text-gray-500 block mb-1">Pitch Angle</label>
+                    <input type="text" name="pitch_angle" value="{{ lead.pitch_angle }}"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                </div>
+
+                <div>
+                    <label class="text-xs font-medium text-gray-500 block mb-1">Notes</label>
+                    <textarea name="notes" rows="3"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">{{ lead.notes }}</textarea>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="bg-lab text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+            <!-- Delete -->
+            <form method="POST" action="/leads/{{ lead.id }}/delete" class="mt-4"
+                onsubmit="return confirm('Delete this lead permanently?')">
+                <button type="submit" class="text-xs text-red-400 hover:text-red-600 transition">Delete this lead</button>
+            </form>
+        </div>
+
+        <!-- Right: Activity Log -->
+        <div>
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm mb-4">
+                <h3 class="font-semibold text-sm text-gray-900 mb-3">⚡ Log Activity</h3>
+                <form method="POST" action="/leads/{{ lead.id }}/activity" class="space-y-3">
+                    <select name="activity_type" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                        <option value="">Select type...</option>
+                        <option value="LinkedIn DM">💬 LinkedIn DM Sent</option>
+                        <option value="Email Sent">📧 Email Sent</option>
+                        <option value="Cold Call">📞 Cold Call</option>
+                        <option value="Got Reply">📩 Got Reply</option>
+                        <option value="Call Booked">🗓 Call Booked</option>
+                        <option value="Proposal Sent">📄 Proposal Sent</option>
+                        <option value="Follow-up">🔄 Follow-up</option>
+                        <option value="Research">🔍 Research Note</option>
+                        <option value="Other">📋 Other</option>
+                    </select>
+                    <textarea name="description" required rows="2" placeholder="What happened?"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30"></textarea>
+                    <button type="submit" class="w-full bg-void text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition">
+                        Log Activity
+                    </button>
+                </form>
+            </div>
+
+            <!-- Activity History -->
+            <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+                <h3 class="font-semibold text-sm text-gray-900 mb-3">📝 History</h3>
+                {% if activities %}
+                <div class="space-y-3">
+                    {% for a in activities %}
+                    <div class="border-l-2 border-gray-200 pl-3 py-1">
+                        <div class="text-xs font-semibold text-gray-700">{{ a.activity_type }}</div>
+                        <div class="text-xs text-gray-500 mt-0.5">{{ a.description }}</div>
+                        <div class="text-xs text-gray-400 mt-1">{{ a.created_at[:16] }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs text-gray-400">No activity logged yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<style>
+.msg-box { display: none; }
+.msg-box.open { display: block; }
+.copy-btn.copied { background: #10b981 !important; color: white !important; }
+</style>
+
+<!-- Header -->
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">{{ greeting }}, Dharini 👋</h1>
+        <p class="text-gray-500 text-sm mt-1">{{ today }} — Your autonomous lead engine is running</p>
+    </div>
+    <div class="flex gap-2">
+        <form method="POST" action="/scraper/run">
+            <button type="submit" class="bg-void text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800 transition flex items-center gap-2">
+                🤖 Run Scraper Now
+            </button>
+        </form>
+        <a href="/leads/add" class="bg-lab text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition">
+            + Manual Lead
+        </a>
+    </div>
+</div>
+
+<!-- Scraper Status Bar -->
+<div class="bg-gray-900 text-white rounded-xl p-4 mb-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+        <span class="text-sm font-medium">🤖 Auto-Dharini is running</span>
+        <span class="text-xs text-gray-400 ml-2">Scrapes every 12 hours · Next day's leads auto-queued</span>
+    </div>
+    <div class="flex items-center gap-4 text-xs text-gray-400">
+        {% if last_scrape %}
+        <span>Last scrape: {{ last_scrape.created_at[:16] }}</span>
+        {% endif %}
+        <a href="/scraper/status" class="text-lab hover:text-green-300 transition">View logs →</a>
+    </div>
+</div>
+
+<!-- TOP SECTION: Two action columns side by side -->
+<div class="grid md:grid-cols-2 gap-6 mb-8">
+
+    <!-- LEFT: Fresh Scraped Leads (VALIDATE THESE) -->
+    <div>
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-gray-900 flex items-center gap-2">
+                🆕 Validate These Leads
+                <span class="bg-orange-100 text-orange-700 text-xs font-bold px-2 py-0.5 rounded-full">{{ total_unvalidated }}</span>
+            </h2>
+            <a href="/leads?status=Scraped" class="text-xs text-lab hover:underline">View all →</a>
+        </div>
+        {% if fresh_leads %}
+        <div class="space-y-3">
+            {% for lead in fresh_leads[:5] %}
+            <div class="bg-white rounded-lg p-4 border border-gray-100 shadow-sm hover:shadow-md transition" id="lead-card-{{ lead.id }}">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <a href="/leads/{{ lead.id }}" class="font-semibold text-sm text-gray-900 hover:text-lab">{{ lead.company }}</a>
+                        <div class="text-xs text-gray-500 mt-0.5">
+                            {{ lead.location }} · {{ lead.funding_stage }} · via {{ lead.source }}
+                        </div>
+                    </div>
+                    <span class="inline-block w-2 h-2 rounded-full mt-1
+                        {% if lead.priority == 'Hot' %}bg-red-500
+                        {% elif lead.priority == 'High' %}bg-orange-500
+                        {% elif lead.priority == 'Medium' %}bg-green-500
+                        {% else %}bg-gray-400{% endif %}"></span>
+                </div>
+
+                {% if lead.pitch_angle %}
+                <div class="text-xs text-gray-600 mb-2 bg-gray-50 rounded px-2 py-1">💡 {{ lead.pitch_angle[:120] }}</div>
+                {% endif %}
+
+                {% if lead.notes %}
+                <div class="text-xs text-gray-400 mb-3 line-clamp-2">{{ lead.notes[:150] }}</div>
+                {% endif %}
+
+                <!-- ACTION ROW: LinkedIn + Message + Approve/Skip -->
+                <div class="flex flex-wrap gap-2 mb-2">
+                    <a href="https://www.linkedin.com/search/results/people/?keywords={{ lead.company | urlencode }}%20CEO%20founder&origin=GLOBAL_SEARCH_HEADER"
+                       target="_blank"
+                       class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-blue-700 transition">
+                        🔍 Find on LinkedIn
+                    </a>
+                    <button onclick="toggleMsg({{ lead.id }})"
+                       class="bg-purple-100 text-purple-700 px-3 py-1.5 rounded text-xs font-semibold hover:bg-purple-200 transition">
+                        💬 Get Message
+                    </button>
+                    {% if lead.website %}
+                    <a href="{{ lead.website }}" target="_blank" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded text-xs hover:bg-gray-200 transition">↗ Website</a>
+                    {% endif %}
+                </div>
+
+                <!-- Approve / Skip -->
+                <div class="flex gap-2">
+                    <form method="POST" action="/leads/{{ lead.id }}/approve" class="inline">
+                        <button class="bg-lab text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-green-600 transition">✅ Sent & Approve</button>
+                    </form>
+                    <form method="POST" action="/leads/{{ lead.id }}/reject" class="inline">
+                        <button class="bg-gray-200 text-gray-500 px-3 py-1.5 rounded text-xs hover:bg-gray-300 transition">✕ Skip</button>
+                    </form>
+                    <a href="/leads/{{ lead.id }}" class="bg-gray-50 text-gray-500 px-3 py-1.5 rounded text-xs hover:bg-gray-100 transition">Edit →</a>
+                </div>
+
+                <!-- COLLAPSIBLE MESSAGE BOX -->
+                <div id="msg-{{ lead.id }}" class="msg-box mt-3 border border-gray-200 rounded-lg overflow-hidden">
+                    <div class="bg-gray-50 px-3 py-2 flex justify-between items-center border-b border-gray-200">
+                        <span class="text-xs font-bold text-gray-700">📋 Cold DM — Copy & Send on LinkedIn</span>
+                        <button onclick="copyMsg({{ lead.id }})" id="copy-btn-{{ lead.id }}"
+                            class="copy-btn text-xs bg-blue-600 text-white px-3 py-1 rounded font-semibold hover:bg-blue-700 transition">
+                            📋 Copy
+                        </button>
+                    </div>
+                    <div class="p-3 text-sm text-gray-700 leading-relaxed" id="msg-text-{{ lead.id }}">Hey! 👋
+
+Saw {{ lead.company }} — love what you're building{% if lead.domain == 'Healthcare' %} in the health space{% endif %}.
+
+We recently helped a fertility clinic go from 0 to 50,000 weekly Google impressions in 10 weeks using an AI content engine. 109 patient consultations came from content alone — zero ads.
+
+Would something similar work for {{ lead.company }}? Happy to share the exact playbook, no strings attached.
+
+— Dharini, Kalvium Labs</div>
+                    <div class="bg-gray-50 px-3 py-2 border-t border-gray-200">
+                        <div class="flex gap-2">
+                            <button onclick="switchTemplate({{ lead.id }}, 'followup')" class="text-xs text-purple-600 hover:underline">Follow-up msg</button>
+                            <button onclick="switchTemplate({{ lead.id }}, 'funded')" class="text-xs text-purple-600 hover:underline">Funded angle</button>
+                            <button onclick="switchTemplate({{ lead.id }}, 'chatbot')" class="text-xs text-purple-600 hover:underline">Chatbot pitch</button>
+                            <button onclick="switchTemplate({{ lead.id }}, 'cold')" class="text-xs text-purple-600 hover:underline">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if total_unvalidated > 5 %}
+            <a href="/leads?status=Scraped" class="block text-center text-sm text-lab py-2 hover:underline">
+                + {{ total_unvalidated - 5 }} more to validate →
+            </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg p-8 border border-gray-100 text-center text-gray-400 text-sm">
+            <div class="text-3xl mb-2">🤖</div>
+            All caught up! Auto-Dharini will scrape more leads soon.
+            <br>
+            <form method="POST" action="/scraper/run" class="mt-3 inline">
+                <button class="text-lab underline text-sm">Run scraper now →</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- RIGHT: Today's Follow-ups -->
+    <div>
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-gray-900 flex items-center gap-2">
+                🔔 Follow Up Today
+                <span class="bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full">{{ followups_due|length }}</span>
+            </h2>
+        </div>
+
+        {% if overdue %}
+        <div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+            <div class="text-xs font-bold text-red-700 mb-1">⚠️ OVERDUE ({{ overdue|length }})</div>
+            {% for lead in overdue[:3] %}
+            <a href="/leads/{{ lead.id }}" class="block text-sm text-red-800 hover:underline">
+                {{ lead.name }} @ {{ lead.company }} — due {{ lead.next_followup }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if followups_due %}
+        <div class="space-y-3">
+            {% for lead in followups_due[:5] %}
+            <div class="bg-white rounded-lg p-4 border border-gray-100 shadow-sm hover:shadow-md transition
+                {% if lead.priority in ('Hot','High') %}border-l-4 border-l-orange-400{% endif %}"
+                id="fu-card-{{ lead.id }}">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <a href="/leads/{{ lead.id }}" class="font-semibold text-sm text-gray-900 hover:text-lab">
+                            {{ lead.name }} @ {{ lead.company }}
+                        </a>
+                        <div class="text-xs text-gray-500 mt-0.5">
+                            {{ lead.status }} · Follow-up #{{ lead.followup_count + 1 }}
+                            {% if lead.last_contacted %} · Last: {{ lead.last_contacted }}{% endif %}
+                        </div>
+                    </div>
+                    <span class="status-badge
+                        {% if lead.status == 'Contacted' %}bg-yellow-100 text-yellow-700
+                        {% elif lead.status == 'Replied' %}bg-blue-100 text-blue-700
+                        {% elif lead.status == 'New' %}bg-gray-100 text-gray-600
+                        {% else %}bg-purple-100 text-purple-700{% endif %}">
+                        {{ lead.status }}
+                    </span>
+                </div>
+
+                {% if lead.pitch_angle %}
+                <div class="text-xs text-gray-600 mb-2 bg-gray-50 rounded px-2 py-1">💡 {{ lead.pitch_angle[:120] }}</div>
+                {% endif %}
+
+                <!-- STEP 1: Open LinkedIn -->
+                <div class="flex flex-wrap gap-2 mb-2">
+                    {% if lead.linkedin %}
+                    <a href="{{ lead.linkedin }}" target="_blank"
+                       class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-blue-700 transition">
+                        ① 💼 Open LinkedIn Profile
+                    </a>
+                    {% else %}
+                    <a href="https://www.linkedin.com/search/results/people/?keywords={{ lead.company | urlencode }}%20CEO%20founder&origin=GLOBAL_SEARCH_HEADER"
+                       target="_blank"
+                       class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-blue-700 transition">
+                        ① 🔍 Find on LinkedIn
+                    </a>
+                    {% endif %}
+
+                    {% if lead.status == 'Replied' %}
+                    <form method="POST" action="/leads/{{ lead.id }}/mark-call" class="inline">
+                        <button class="bg-purple-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-purple-700 transition">📞 They want a call! Book it</button>
+                    </form>
+                    {% endif %}
+
+                    <form method="POST" action="/leads/{{ lead.id }}/mark-replied" class="inline">
+                        <button class="bg-green-100 text-green-700 px-3 py-1.5 rounded text-xs font-semibold hover:bg-green-200 transition">📩 Got Reply!</button>
+                    </form>
+                    <form method="POST" action="/leads/{{ lead.id }}/snooze" class="inline ml-auto">
+                        <button class="bg-gray-200 text-gray-500 px-3 py-1.5 rounded text-xs hover:bg-gray-300 transition">😴 Snooze 3d</button>
+                    </form>
+                </div>
+
+                <!-- STEP 2: Copy follow-up message -->
+                <div class="mt-3 border border-yellow-200 rounded-lg overflow-hidden bg-yellow-50/30">
+                    <div class="bg-yellow-50 px-3 py-2 flex justify-between items-center border-b border-yellow-200">
+                        <span class="text-xs font-bold text-yellow-800">② Copy follow-up #{{ lead.followup_count + 1 }} → paste in LinkedIn</span>
+                        <button onclick="copyAndReveal('fu-{{ lead.id }}')" id="copy-btn-fu-{{ lead.id }}"
+                            class="copy-btn text-xs bg-yellow-600 text-white px-3 py-1 rounded font-semibold hover:bg-yellow-700 transition">
+                            📋 Copy Message
+                        </button>
+                    </div>
+                    <div class="p-3 text-sm text-gray-700 leading-relaxed" id="msg-text-fu-{{ lead.id }}">{% if lead.followup_count == 0 %}Hey! Following up on my earlier message about {{ lead.company }}.
+
+I wrote a breakdown of exactly how the AI content engine works for healthcare companies — thought it might be useful:
+
+https://www.kalviumlabs.ai/blog/ai-sprint-handoff-document-template/
+
+No pitch, just the system. Let me know if you have questions!
+
+— Dharini{% elif lead.followup_count == 1 %}Hey! Last message from me 🙂
+
+If you ever want to test an AI content engine for {{ lead.company }}, we do a $500/mo pilot for the first 3 months. No lock-in. Just results or you walk.
+
+Either way, happy to have connected. Good luck with the build! 🙌
+
+— Dharini, Kalvium Labs{% else %}Hi! Just checking in on {{ lead.company }}. If timing isn't right now, totally understand — feel free to bookmark us for when you're ready.
+
+We helped a fertility clinic get 109 patient consultations from AI content in 5 weeks. Happy to share the playbook anytime.
+
+— Dharini{% endif %}</div>
+                </div>
+
+                <!-- STEP 3: Mark as sent (appears after copying) -->
+                <div id="step3-fu-{{ lead.id }}" class="hidden mt-2">
+                    <form method="POST" action="/leads/{{ lead.id }}/sent" class="inline w-full">
+                        <button class="w-full bg-lab text-white px-4 py-2.5 rounded-lg text-sm font-bold hover:bg-green-600 transition flex items-center justify-center gap-2">
+                            ③ ✅ Done — Follow-up Sent
+                        </button>
+                    </form>
+                    <p class="text-xs text-gray-400 text-center mt-1">Logs follow-up + schedules next one in 3 days</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg p-8 border border-gray-100 text-center text-gray-400 text-sm">
+            <div class="text-3xl mb-2">✅</div>
+            No follow-ups due today! Validate some scraped leads to build your pipeline.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- STATS ROW -->
+<div class="grid grid-cols-3 md:grid-cols-7 gap-3 mb-8">
+    <div class="bg-white rounded-xl p-3 border border-gray-100 shadow-sm text-center">
+        <div class="text-xl font-bold text-gray-900">{{ total }}</div>
+        <div class="text-xs text-gray-500">Total</div>
+    </div>
+    <div class="bg-orange-50 rounded-xl p-3 border border-orange-100 text-center">
+        <div class="text-xl font-bold text-orange-600">{{ pipeline.get('Scraped', 0) }}</div>
+        <div class="text-xs text-orange-500">Scraped</div>
+    </div>
+    <div class="bg-white rounded-xl p-3 border border-gray-100 shadow-sm text-center">
+        <div class="text-xl font-bold text-gray-700">{{ pipeline.get('New', 0) + pipeline.get('Researched', 0) }}</div>
+        <div class="text-xs text-gray-500">Ready</div>
+    </div>
+    <div class="bg-yellow-50 rounded-xl p-3 border border-yellow-100 text-center">
+        <div class="text-xl font-bold text-yellow-600">{{ pipeline.get('Contacted', 0) }}</div>
+        <div class="text-xs text-yellow-500">Contacted</div>
+    </div>
+    <div class="bg-blue-50 rounded-xl p-3 border border-blue-100 text-center">
+        <div class="text-xl font-bold text-blue-600">{{ pipeline.get('Replied', 0) }}</div>
+        <div class="text-xs text-blue-500">Replied</div>
+    </div>
+    <div class="bg-purple-50 rounded-xl p-3 border border-purple-100 text-center">
+        <div class="text-xl font-bold text-purple-600">{{ pipeline.get('Call Scheduled', 0) + pipeline.get('Proposal Sent', 0) }}</div>
+        <div class="text-xs text-purple-500">In Talks</div>
+    </div>
+    <div class="bg-green-50 rounded-xl p-3 border border-green-100 text-center">
+        <div class="text-xl font-bold text-lab">{{ pipeline.get('Won', 0) }}</div>
+        <div class="text-xs text-green-500">Won 🎉</div>
+    </div>
+</div>
+
+<!-- Today's Scorecard + Weekly -->
+<div class="grid md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <h2 class="font-bold text-gray-900 mb-3">📊 Today's Scorecard</h2>
+        <div class="grid grid-cols-5 gap-3 text-center">
+            <div>
+                <div class="text-lg font-bold {% if daily.new_leads_actual >= daily.new_leads_target %}text-lab{% else %}text-gray-600{% endif %}">
+                    {{ daily.new_leads_actual }}/{{ daily.new_leads_target }}
+                </div>
+                <div class="text-xs text-gray-500">Leads</div>
+            </div>
+            <div>
+                <div class="text-lg font-bold {% if daily.followups_actual >= daily.followups_target %}text-lab{% else %}text-gray-600{% endif %}">
+                    {{ daily.followups_actual }}/{{ daily.followups_target }}
+                </div>
+                <div class="text-xs text-gray-500">Follow-ups</div>
+            </div>
+            <div>
+                <div class="text-lg font-bold text-gray-600">{{ daily.messages_sent }}</div>
+                <div class="text-xs text-gray-500">Sent</div>
+            </div>
+            <div>
+                <div class="text-lg font-bold text-blue-600">{{ daily.responses_received }}</div>
+                <div class="text-xs text-gray-500">Replies</div>
+            </div>
+            <div>
+                <div class="text-lg font-bold text-lab">{{ daily.calls_booked }}</div>
+                <div class="text-xs text-gray-500">Calls</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+        <h2 class="font-bold text-gray-900 mb-3">📈 This Week</h2>
+        <div class="grid grid-cols-3 gap-3 text-center">
+            <div>
+                <div class="text-lg font-bold text-gray-700">{{ weekly_scraped }}</div>
+                <div class="text-xs text-gray-500">Scraped</div>
+            </div>
+            <div>
+                <div class="text-lg font-bold text-blue-600">{{ weekly_contacted }}</div>
+                <div class="text-xs text-gray-500">Contacted</div>
+            </div>
+            <div>
+                <div class="text-lg font-bold text-lab">{{ weekly_replies }}</div>
+                <div class="text-xs text-gray-500">Replies</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM ROW -->
+<div class="grid md:grid-cols-2 gap-6 mb-8">
+    <!-- Hot Leads -->
+    <div>
+        <h2 class="font-bold text-gray-900 mb-3">🔥 Hot & High Priority</h2>
+        {% if hot_leads %}
+        <div class="space-y-2">
+            {% for lead in hot_leads %}
+            <div class="bg-white rounded-lg p-3 border border-gray-100 shadow-sm border-l-4 border-l-red-400 flex items-center justify-between">
+                <div>
+                    <a href="/leads/{{ lead.id }}" class="font-semibold text-sm text-gray-900 hover:text-lab">{{ lead.name }} @ {{ lead.company }}</a>
+                    <div class="text-xs text-gray-500 mt-0.5">{{ lead.status }} · {{ lead.location }}</div>
+                </div>
+                <a href="https://www.linkedin.com/search/results/people/?keywords={{ lead.company | urlencode }}%20CEO%20founder"
+                   target="_blank" class="bg-blue-600 text-white px-2 py-1 rounded text-xs font-semibold hover:bg-blue-700 transition">
+                    🔍 LinkedIn
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg p-6 border border-gray-100 text-center text-gray-400 text-sm">
+            Mark promising leads as Hot or High priority.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Waiting for Reply -->
+    <div>
+        <h2 class="font-bold text-gray-900 mb-3">⏳ Waiting for Reply</h2>
+        {% if waiting %}
+        <div class="space-y-2">
+            {% for lead in waiting %}
+            <div class="bg-white rounded-lg p-3 border border-gray-100 shadow-sm flex justify-between items-center">
+                <div>
+                    <a href="/leads/{{ lead.id }}" class="font-semibold text-sm text-gray-900 hover:text-lab">{{ lead.name }} @ {{ lead.company }}</a>
+                    <div class="text-xs text-gray-500">Contacted {{ lead.last_contacted }} · FU #{{ lead.followup_count }}</div>
+                </div>
+                <form method="POST" action="/leads/{{ lead.id }}/mark-replied">
+                    <button class="bg-green-100 text-green-700 px-3 py-1 rounded text-xs font-semibold hover:bg-green-200 transition">
+                        📩 Replied!
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg p-6 border border-gray-100 text-center text-gray-400 text-sm">
+            Nobody waiting. Start contacting leads!
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="mb-8">
+    <h2 class="font-bold text-gray-900 mb-3">📝 Recent Activity</h2>
+    {% if recent_activities %}
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm divide-y divide-gray-50">
+        {% for a in recent_activities %}
+        <div class="px-4 py-3 flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-xs flex-shrink-0">
+                {% if a.activity_type == 'Approved' %}✅
+                {% elif a.activity_type == 'Contacted' %}✉️
+                {% elif a.activity_type == 'Got Reply' %}📩
+                {% elif a.activity_type == 'Call Booked' %}📞
+                {% elif a.activity_type == 'Status Change' %}🔄
+                {% else %}📋{% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="text-sm">
+                    <a href="/leads/{{ a.lead_id }}" class="font-semibold text-gray-900 hover:text-lab">{{ a.name }}</a>
+                    <span class="text-gray-400">@</span> {{ a.company }}
+                </div>
+                <div class="text-xs text-gray-500 mt-0.5">{{ a.activity_type }}: {{ a.description[:80] }}</div>
+            </div>
+            <div class="text-xs text-gray-400 flex-shrink-0">{{ a.created_at[:16] }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg p-6 border border-gray-100 text-center text-gray-400 text-sm">
+        Activity will appear here as you work through leads.
+    </div>
+    {% endif %}
+</div>
+
+<div class="text-center text-xs text-gray-400 mb-4">
+    💡 Page auto-refreshes every 5 minutes to show new scraped leads.
+</div>
+
+<!-- ============ JAVASCRIPT ============ -->
+<script>
+// Message templates keyed by company name
+const templates = {
+    cold: (company) => `Hey! 👋
+
+Saw ${company} — love what you're building in the health space.
+
+We recently helped a fertility clinic go from 0 to 50,000 weekly Google impressions in 10 weeks using an AI content engine. 109 patient consultations came from content alone — zero ads.
+
+Would something similar work for ${company}? Happy to share the exact playbook, no strings attached.
+
+— Dharini, Kalvium Labs`,
+
+    followup: (company) => `Hey! Following up on my earlier message about ${company}.
+
+I wrote a breakdown of exactly how the AI content engine works for healthcare companies — thought it might be useful:
+
+https://www.kalviumlabs.ai/blog/ai-sprint-handoff-document-template/
+
+No pitch, just the system. Let me know if you have questions!
+
+— Dharini`,
+
+    funded: (company) => `Congrats on the raise! 🎉
+
+I work with healthcare startups on AI-powered growth. We recently helped a fertility clinic get 109 patient consultations in 5 weeks through an AI content system — from zero organic presence.
+
+Now that you have fuel in the tank, would something like this help ${company} scale patient acquisition? Happy to share the exact playbook we used.
+
+— Dharini, Kalvium Labs`,
+
+    chatbot: (company) => `Hey! Quick question — how much time does your team spend answering the same patient/user questions over and over?
+
+We build AI chatbots that answer FAQs from your own knowledge base. Not generic ChatGPT — trained on YOUR company's actual protocols, services, and policies. Users get instant answers. Your team handles the real cases.
+
+We can prototype it for ${company} in 72 hours so you see it working before spending a dime. Worth a 15-min chat?
+
+— Dharini, Kalvium Labs`,
+};
+
+// Toggle the message box for a lead
+function toggleMsg(id) {
+    const box = document.getElementById('msg-' + id);
+    if (!box) return;
+    box.classList.toggle('open');
+}
+
+// Copy cold DM message for a lead
+function copyMsg(id) {
+    const textEl = document.getElementById('msg-text-' + id);
+    const btn = document.getElementById('copy-btn-' + id);
+    if (!textEl) return;
+    const text = textEl.innerText.trim();
+    navigator.clipboard.writeText(text).then(() => {
+        if (btn) {
+            btn.textContent = '✅ Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
+        }
+    });
+}
+
+// Copy message AND reveal the "Mark Sent" button
+function copyAndReveal(id) {
+    const textEl = document.getElementById('msg-text-' + id);
+    const btn = document.getElementById('copy-btn-' + id);
+    const step3 = document.getElementById('step3-' + id);
+    if (!textEl) return;
+
+    const text = textEl.innerText.trim();
+    navigator.clipboard.writeText(text).then(() => {
+        // Update copy button
+        if (btn) {
+            btn.textContent = '✅ Copied!';
+            btn.classList.add('copied');
+        }
+        // Reveal step 3 — the "I Sent It" button
+        if (step3) {
+            step3.classList.remove('hidden');
+            step3.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    });
+}
+
+// Switch message template
+function switchTemplate(id, type) {
+    const textEl = document.getElementById('msg-text-' + id);
+    if (!textEl) return;
+
+    // Extract company name from the card
+    const card = document.getElementById('lead-card-' + id) || document.getElementById('fu-card-' + id);
+    let company = 'your company';
+    if (card) {
+        const nameLink = card.querySelector('a.font-semibold');
+        if (nameLink) {
+            const txt = nameLink.textContent.trim();
+            // Could be "Name @ Company" or just "Company"
+            company = txt.includes('@') ? txt.split('@').pop().trim() : txt;
+        }
+    }
+
+    const fn = templates[type];
+    if (fn) textEl.innerText = fn(company);
+}
+
+// Auto-refresh every 5 minutes
+setTimeout(() => window.location.reload(), 5 * 60 * 1000);
+</script>
+
+{% endblock %}

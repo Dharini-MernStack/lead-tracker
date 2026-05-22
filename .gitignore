@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.db
+.server.pid
+server.log
+launchd.log
+.DS_Store

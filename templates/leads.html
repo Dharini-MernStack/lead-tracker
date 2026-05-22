@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}All Leads{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">All Leads ({{ leads|length }})</h1>
+    <a href="/leads/add" class="bg-lab text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition">
+        + Add Lead
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm mb-6">
+    <form method="GET" class="flex flex-wrap gap-3 items-end">
+        <div>
+            <label class="text-xs text-gray-500 block mb-1">Search</label>
+            <input type="text" name="q" value="{{ search }}" placeholder="Name, company, notes..."
+                class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-lab/30">
+        </div>
+        <div>
+            <label class="text-xs text-gray-500 block mb-1">Status</label>
+            <select name="status" class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                <option value="">All</option>
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="text-xs text-gray-500 block mb-1">Source</label>
+            <select name="source" class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                <option value="">All</option>
+                {% for s in sources %}
+                <option value="{{ s }}" {% if s == source_filter %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="text-xs text-gray-500 block mb-1">Domain</label>
+            <select name="domain" class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lab/30">
+                <option value="">All</option>
+                {% for d in domains %}
+                <option value="{{ d }}" {% if d == domain_filter %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="bg-void text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition">
+            Filter
+        </button>
+        <a href="/leads" class="text-sm text-gray-500 hover:text-gray-700 px-2 py-2">Clear</a>
+    </form>
+</div>
+
+<!-- Leads Table -->
+{% if leads %}
+<div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                    <th class="px-4 py-3 text-left">Lead</th>
+                    <th class="px-4 py-3 text-left">Location</th>
+                    <th class="px-4 py-3 text-left">Domain</th>
+                    <th class="px-4 py-3 text-left">Source</th>
+                    <th class="px-4 py-3 text-left">Status</th>
+                    <th class="px-4 py-3 text-left">Priority</th>
+                    <th class="px-4 py-3 text-left">Next Follow-up</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for lead in leads %}
+                <tr class="hover:bg-gray-50 transition cursor-pointer" onclick="window.location='/leads/{{ lead.id }}'">
+                    <td class="px-4 py-3">
+                        <div class="font-semibold text-sm text-gray-900">{{ lead.name }}</div>
+                        <div class="text-xs text-gray-500">{{ lead.company }}{% if lead.role %} · {{ lead.role }}{% endif %}</div>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-600">{{ lead.location or '—' }}</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">{{ lead.domain }}</td>
+                    <td class="px-4 py-3 text-xs text-gray-500">{{ lead.source or '—' }}</td>
+                    <td class="px-4 py-3">
+                        <span class="status-badge
+                            {% if lead.status == 'New' %}bg-gray-100 text-gray-600
+                            {% elif lead.status == 'Contacted' %}bg-yellow-100 text-yellow-700
+                            {% elif lead.status == 'Replied' %}bg-blue-100 text-blue-700
+                            {% elif lead.status == 'Call Scheduled' %}bg-purple-100 text-purple-700
+                            {% elif lead.status == 'Proposal Sent' %}bg-indigo-100 text-indigo-700
+                            {% elif lead.status == 'Won' %}bg-green-100 text-green-700
+                            {% elif lead.status == 'Lost' %}bg-red-100 text-red-700
+                            {% else %}bg-gray-100 text-gray-600{% endif %}">
+                            {{ lead.status }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="inline-block w-2 h-2 rounded-full mr-1
+                            {% if lead.priority == 'Hot' %}bg-red-500
+                            {% elif lead.priority == 'High' %}bg-orange-500
+                            {% elif lead.priority == 'Medium' %}bg-green-500
+                            {% else %}bg-gray-400{% endif %}"></span>
+                        <span class="text-xs text-gray-600">{{ lead.priority }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-xs text-gray-500">
+                        {{ lead.next_followup or '—' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="bg-white rounded-xl p-12 border border-gray-100 text-center">
+    <div class="text-4xl mb-4">🎯</div>
+    <h3 class="font-bold text-gray-900 mb-2">No leads yet</h3>
+    <p class="text-gray-500 text-sm mb-4">Start by adding leads or check out the prospecting guide.</p>
+    <div class="flex justify-center gap-3">
+        <a href="/leads/add" class="bg-lab text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition">+ Add Lead</a>
+        <a href="/prospecting" class="bg-void text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800 transition">🎯 Prospecting Guide</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

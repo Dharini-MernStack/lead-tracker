@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lead Tracker{% endblock %} — Kalvium Labs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#0f0f12',
+                        lab: '#10b981',
+                        canvas: '#f8f9fa',
+                        steel: '#64748b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .priority-hot { background: #fef2f2; border-left: 4px solid #ef4444; }
+        .priority-high { background: #fff7ed; border-left: 4px solid #f97316; }
+        .priority-medium { background: #f0fdf4; border-left: 4px solid #10b981; }
+        .priority-low { background: #f8fafc; border-left: 4px solid #94a3b8; }
+        .status-badge { padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Nav -->
+    <nav class="bg-void text-white sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-6">
+                <a href="/" class="font-bold text-lg flex items-center gap-2">
+                    <span class="text-lab">●</span> Lead Tracker
+                </a>
+                <div class="hidden md:flex items-center gap-1 text-sm">
+                    <a href="/" class="px-3 py-1.5 rounded-lg hover:bg-white/10 {% if request.endpoint == 'dashboard' %}bg-white/10 text-lab{% endif %}">Dashboard</a>
+                    <a href="/leads" class="px-3 py-1.5 rounded-lg hover:bg-white/10 {% if request.endpoint == 'leads_list' %}bg-white/10 text-lab{% endif %}">All Leads</a>
+                    <a href="/leads/add" class="px-3 py-1.5 rounded-lg hover:bg-white/10 {% if request.endpoint == 'add_lead' %}bg-white/10 text-lab{% endif %}">+ Add Lead</a>
+                    <a href="/daily" class="px-3 py-1.5 rounded-lg hover:bg-white/10 {% if request.endpoint == 'daily_tracker' %}bg-white/10 text-lab{% endif %}">Daily Tracker</a>
+                    <a href="/prospecting" class="px-3 py-1.5 rounded-lg hover:bg-white/10 {% if request.endpoint == 'prospecting' %}bg-white/10 text-lab{% endif %}">🎯 Prospecting</a>
+                    <a href="/scraper/status" class="px-3 py-1.5 rounded-lg hover:bg-white/10 {% if request.endpoint == 'scraper_status' %}bg-white/10 text-lab{% endif %}">🤖 Scraper</a>
+                </div>
+            </div>
+            <div class="text-xs text-white/50">Kalvium Labs</div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 pt-4">
+        {% for category, message in messages %}
+        <div class="mb-2 px-4 py-3 rounded-lg text-sm font-medium
+            {% if category == 'success' %}bg-green-50 text-green-800 border border-green-200
+            {% elif category == 'error' %}bg-red-50 text-red-800 border border-red-200
+            {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 mt-12 py-6 text-center text-xs text-gray-400">
+        Kalvium Labs Lead Tracker — Built for survival mode 🚀
+    </footer>
+</body>
+</html>

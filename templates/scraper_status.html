@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Scraper Status{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">🤖 Auto-Dharini Status</h1>
+        <p class="text-gray-500 text-sm mt-1">Background scraper logs and stats</p>
+    </div>
+    <form method="POST" action="/scraper/run">
+        <button type="submit" class="bg-void text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800 transition">
+            🤖 Run Scraper Now
+        </button>
+    </form>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center">
+        <div class="text-2xl font-bold text-gray-900">{{ total_scraped }}</div>
+        <div class="text-xs text-gray-500">Total Leads Scraped</div>
+    </div>
+    {% for src in by_source %}
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center">
+        <div class="text-2xl font-bold text-lab">{{ src.c }}</div>
+        <div class="text-xs text-gray-500">{{ src.scrape_source }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Logs -->
+<h2 class="font-bold text-gray-900 mb-3">📋 Scrape Logs</h2>
+<div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                <th class="px-4 py-3 text-left">Time</th>
+                <th class="px-4 py-3 text-left">Source</th>
+                <th class="px-4 py-3 text-center">Leads Found</th>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Error</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+            {% for log in logs %}
+            <tr>
+                <td class="px-4 py-3 text-sm text-gray-600">{{ log.created_at[:16] }}</td>
+                <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ log.source }}</td>
+                <td class="px-4 py-3 text-sm text-center font-bold {% if log.leads_found > 0 %}text-lab{% else %}text-gray-400{% endif %}">
+                    {{ log.leads_found }}
+                </td>
+                <td class="px-4 py-3">
+                    <span class="status-badge {% if log.status == 'ok' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ log.status }}
+                    </span>
+                </td>
+                <td class="px-4 py-3 text-xs text-gray-400">{{ log.error or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if not logs %}
+<div class="bg-white rounded-lg p-8 border border-gray-100 text-center text-gray-400 text-sm mt-4">
+    No scrape logs yet. The scraper runs automatically every 12 hours, or click "Run Scraper Now" above.
+</div>
+{% endif %}
+
+{% endblock %}
